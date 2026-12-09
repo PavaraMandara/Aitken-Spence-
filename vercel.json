@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": null,
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/annual-report",
+      "destination": "/aitken-spence-ar-main/index.html"
+    },
+    {
+      "source": "/annual-report/(.*)",
+      "destination": "/aitken-spence-ar-main/$1"
+    }
+  ]
+}

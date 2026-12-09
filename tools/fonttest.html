@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- Dev-only: compares candidate typefaces against the inked metrics measured
+     from the Figma prototype screenshots. -->
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Jost:wght@400;500;600&family=Outfit:wght@400;500;600&family=Urbanist:wght@400;500;600&family=Figtree:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Manrope:wght@400;500;600&family=Questrial&family=Quicksand:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Lexend:wght@400;500;600&family=DM+Sans:wght@400;500;600&family=Work+Sans:wght@400;500;600&family=Rubik:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600&family=Mulish:wght@400;500;600&family=Nunito+Sans:wght@400;500;600&family=Red+Hat+Display:wght@400;500;600&family=Sora:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&family=Didact+Gothic&family=Raleway:wght@400;500;600&family=Karla:wght@400;500;600&family=Catamaran:wght@400;500;600&display=block" rel="stylesheet">
+</head>
+<body>
+<pre id="out">measuring…</pre>
+<script>
+var FONTS = ["Poppins", "Jost", "Outfit", "Urbanist", "Figtree", "Plus Jakarta Sans", "Manrope",
+  "Questrial", "Quicksand", "Montserrat", "Lexend", "DM Sans", "Work Sans", "Rubik",
+  "Hanken Grotesk", "Mulish", "Nunito Sans", "Red Hat Display", "Sora", "Space Grotesk",
+  "Didact Gothic", "Raleway", "Karla", "Catamaran", "Century Gothic", "Segoe UI"];
+
+// inked metrics measured from the prototype hero title (cap height 38px)
+var TARGET = { cap: 38, xHeight: 29.5, legacy: 195, innovation: 289, tourism: 220 };
+
+function metrics(font, weight) {
+  var c = document.createElement("canvas").getContext("2d");
+  var size = 200;
+  c.font = weight + " " + size + "px '" + font + "'";
+  function ink(t) {
+    var m = c.measureText(t);
+    return {
+      w: m.actualBoundingBoxRight + m.actualBoundingBoxLeft,
+      h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+    };
+  }
+  var cap = ink("H").h;
+  var k = TARGET.cap / cap;               // scale so cap height matches the prototype
+  return {
+    font: font,
+    weight: weight,
+    xHeight: ink("x").h * k,
+    legacy: ink("Legacy").w * k,
+    innovation: ink("Innovation").w * k,
+    tourism: ink("Tourism").w * k,
+    size: size * k
+  };
+}
+
+var pending = [];
+FONTS.forEach(function (f) {
+  [400, 500, 600].forEach(function (w) {
+    pending.push(document.fonts.load(w + " 200px '" + f + "'").catch(function () {}));
+  });
+});
+
+Promise.all(pending).then(function () {
+  var rows = [];
+  FONTS.forEach(function (f) {
+    [400, 500, 600].forEach(function (w) {
+      var m = metrics(f, w);
+      var err = Math.abs(m.legacy - TARGET.legacy) + Math.abs(m.innovation - TARGET.innovation) +
+        Math.abs(m.tourism - TARGET.tourism) + Math.abs(m.xHeight - TARGET.xHeight) * 3;
+      rows.push({ m: m, err: err });
+    });
+  });
+  rows.sort(function (a, b) { return a.err - b.err; });
+  var lines = ["MATCH  font / weight            size  x-height  Legacy  Innovation  Tourism   error",
+    "target                                    " + TARGET.xHeight + "     " + TARGET.legacy +
+    "     " + TARGET.innovation + "        " + TARGET.tourism];
+  rows.slice(0, 18).forEach(function (r) {
+    var m = r.m;
+    lines.push([m.font, m.weight, m.size.toFixed(1), m.xHeight.toFixed(1), m.legacy.toFixed(1),
+      m.innovation.toFixed(1), m.tourism.toFixed(1), r.err.toFixed(1)].join(" | "));
+  });
+  document.getElementById("out").textContent = lines.join("\n");
+});
+</script>
+</body>
+</html>

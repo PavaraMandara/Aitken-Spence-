@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Frameless Instagram coverflow — sits on the connect section surface */
+.as-ig-coverflow {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 0;
+  overflow: visible;
+  isolation: isolate;
+  box-shadow: none;
+  border: none;
+  background: transparent;
+}
+
+@media (max-width: 900px) {
+  .as-ig-coverflow .as-ig-stage {
+    height: 300px !important;
+  }
+}
